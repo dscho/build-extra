@@ -14,14 +14,6 @@ jobs:
           $p = Get-AppxPackage -AllUsers Microsoft.WindowsTerminal
           Add-AppxPackage -Register "$($p.InstallLocation)\AppxManifest.xml" -DisableDevelopmentMode
           Get-Command wt.exe -ErrorAction SilentlyContinue | Format-List Source
-      - name: Make Windows Terminal the default console host
-        shell: pwsh
-        run: |
-          $key = 'HKCU:\Console\%%Startup'
-          New-Item $key -Force | Out-Null
-          Set-ItemProperty $key DelegationConsole '{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}'
-          Set-ItemProperty $key DelegationTerminal '{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}'
-          Get-ItemProperty $key | Format-List Delegation*
       - name: Which window hosts a newly started cmd.exe?
         shell: pwsh
         run: |
