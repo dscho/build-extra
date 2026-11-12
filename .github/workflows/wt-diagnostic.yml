@@ -1,0 +1,23 @@
+name: Windows Terminal diagnostic
+on: push
+jobs:
+  diagnose:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Is Windows Terminal installed, and is it the default console host?
+        shell: pwsh
+        run: |
+          [Environment]::OSVersion.VersionString
+          Get-AppxPackage -AllUsers *WindowsTerminal* | Format-Table Name, Version, InstallLocation -AutoSize
+          Get-Command wt.exe -ErrorAction SilentlyContinue | Format-List Source
+          Get-ItemProperty 'HKCU:\Console\%%Startup' -ErrorAction SilentlyContinue | Format-List Delegation*
+      - name: Which window hosts a newly started cmd.exe?
+        shell: pwsh
+        run: |
+          Start-Process cmd.exe
+          Start-Sleep 10
+          Get-Process WindowsTerminal, OpenConsole, conhost -ErrorAction SilentlyContinue | Format-Table Name, Id, MainWindowTitle -AutoSize
